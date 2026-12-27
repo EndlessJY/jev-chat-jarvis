@@ -357,11 +357,11 @@ class OverlayController(private val ctx: Context) {
     }
 
     /**
-     * A neutral one-time notice (used when the foreground is WeChat, which is
-     * fully disabled). Not framed as an error: shows the bubble, drops any stale
-     * judgment from the previous chat, puts the message in the panel and opens it
-     * once so the user actually reads it. Never auto-dismisses (unlike a toast)
-     * and never takes input focus (the overlay window is FLAG_NOT_FOCUSABLE).
+     * A neutral one-time notice (used when a WeChat chat is visible but its
+     * message text is unavailable). Not framed as an error: shows the bubble,
+     * drops any stale judgment, puts the message in the panel and opens it once
+     * so the user actually reads it. Never auto-dismisses (unlike a toast) and
+     * never takes input focus (the overlay window is FLAG_NOT_FOCUSABLE).
      */
     fun showNotice(msg: String) {
         ensureRoot(); bubble?.alpha = 1f

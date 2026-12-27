@@ -18,8 +18,9 @@ data class BubbleRect(val rect: Rect, val side: String)
  *
  * Adapter contract: `extract` returning null means "not in a chat window".
  * Returning a snapshot whose [messages] is empty means "in a chat window, but
- * the tree holds no text" — that is the OCR fallback's cue, and the one case
- * where [bubbleRects] may be populated.
+ * the tree holds no text" — the capture service may use an app-permitted OCR
+ * fallback, and this is the one case where [bubbleRects] may be populated.
+ * Some apps, including WeChat, deliberately disable that fallback.
  *
  * [note] is a caveat about how this snapshot was produced, shown verbatim in
  * the analysis panel (OCR captures cannot tell who said what).
