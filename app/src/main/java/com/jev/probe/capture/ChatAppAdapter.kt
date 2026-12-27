@@ -16,8 +16,9 @@ import com.jev.probe.core.Msg
  * - `null`            → not in this app's chat window (list screen, moments,
  *                       settings…). The service does nothing at all.
  * - messages empty    → in a chat window, but the tree carries no message text.
- *                       The service may fall back to screenshot + OCR. Each
- *                       adapter names below what proves "we are in a chat".
+ *                       The service may fall back to screenshot + OCR only when
+ *                       [allowsOcrFallback] is true. Each adapter names below
+ *                       what proves "we are in a chat".
  * - messages non-empty→ normal capture.
  *
  * The disguised accessibility service (registered as SelectToSpeakService) lets
@@ -26,6 +27,8 @@ import com.jev.probe.core.Msg
  */
 interface ChatAppAdapter {
     val pkg: String
+    /** Some apps must never use screenshot/OCR as a fallback. */
+    val allowsOcrFallback: Boolean get() = true
     fun extract(root: AccessibilityNodeInfo, res: Resources): ChatSnapshot?
 }
 
@@ -134,10 +137,11 @@ internal fun findWeChatTitle(
  *  stripped by the obfuscation) — nothing else counts, so a list screen's
  *  editable search box can no longer pass for a chat window (v1.3 fix: it was
  *  triggering OCR fallback on the conversation list). WeChat 8.0.52+ hides
- *  node text from ordinary services, so an empty read here (a `bkl` with no
- *  text) is exactly the case OCR fallback exists for. */
+ *  node text from ordinary services. If a `bkl` has no text, the caller must
+ *  fail closed: WeChat never falls back to screenshot/OCR. */
 class WeChatAdapter : ChatAppAdapter {
     override val pkg = "com.tencent.mm"
+    override val allowsOcrFallback = false
 
     override fun extract(root: AccessibilityNodeInfo, res: Resources): ChatSnapshot? {
         val width = res.displayMetrics.widthPixels
@@ -153,7 +157,7 @@ class WeChatAdapter : ChatAppAdapter {
             val node = stack.removeLast()
             val id = node.viewIdResourceName
             val text = node.text?.toString()
-            if (id == BUBBLE_ID) {
+            if (id == BUBBLE_ID && node.isVisibleToUser) {
                 isChat = true
                 if (!text.isNullOrBlank()) {
                     val b = Rect(); node.getBoundsInScreen(b)
